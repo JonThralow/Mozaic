@@ -1,12 +1,4 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-:root {
-  --bg: 243 244 246; /* gray-100 */
-  --card: 255 255 255; /* white */
-}
-
-body {
-  @apply bg-gray-100 text-gray-900;
-}
+body { @apply bg-gray-100 text-gray-900; }

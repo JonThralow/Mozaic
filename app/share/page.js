@@ -1,13 +1,14 @@
 "use client";
+export const dynamic = "force-dynamic";
 import { useSearchParams } from "next/navigation";
 import { decodeProfile } from "../../components/share";
 import RadarCard from "../../components/RadarCard";
 import "../../styles/globals.css";
 
-export default function SharePage() {
+export default function SharePage(){
   const params = useSearchParams();
   const data = decodeProfile(params.get("d") || "");
-  if (!data || !Array.isArray(data.scores)) {
+  if (!data || !Array.isArray(data.scores)){
     return (
       <main className="max-w-3xl mx-auto p-6 space-y-4">
         <h1 className="text-2xl font-bold">Shared Mosaic</h1>

@@ -1,20 +1,17 @@
 "use client";
 import { useMemo, useState, useEffect } from "react";
-import { QUESTIONS, computeScores, TRAITS, saveSnapshot, loadHistory } from "../components/scoring";
+import { QUESTIONS, computeScores, saveSnapshot, loadHistory } from "../components/scoring";
 import { encodeProfile } from "../components/share";
 import RadarCard from "../components/RadarCard";
 import TrendCard from "../components/TrendCard";
 import "../styles/globals.css";
 
-function Likert({ value, onChange }) {
+function Likert({ value, onChange }){
   return (
     <div className="flex gap-2">
-      {[1,2,3,4,5].map(v => (
-        <button
-          key={v}
-          onClick={() => onChange(v)}
-          className={"px-3 py-1 rounded border " + (value===v ? "bg-gray-900 text-white" : "bg-white")}
-        >
+      {[1,2,3,4,5].map(v=>(
+        <button key={v} onClick={()=>onChange(v)}
+          className={"px-3 py-1 rounded border " + (value===v ? "bg-gray-900 text-white":"bg-white")}>
           {v}
         </button>
       ))}
@@ -22,15 +19,11 @@ function Likert({ value, onChange }) {
   );
 }
 
-export default function Page() {
-  const [responses, setResponses] = useState({});
-  const scores = useMemo(() => computeScores(responses), [responses]);
-  const [history, setHistory] = useState([]);
-
-  useEffect(() => {
-    setHistory(loadHistory());
-  }, []);
-
+export default function Page(){
+  const [responses,setResponses]=useState({});
+  const scores = useMemo(()=>computeScores(responses),[responses]);
+  const [history,setHistory]=useState([]);
+  useEffect(()=>{ setHistory(loadHistory()); }, []);
   const completionPct = Math.round((Object.keys(responses).length / QUESTIONS.length) * 100);
 
   return (
@@ -44,8 +37,8 @@ export default function Page() {
       </header>
 
       <section className="grid md:grid-cols-2 gap-6">
-        <RadarCard scores={scores} />
-        <TrendCard history={history} />
+        <RadarCard scores={scores}/>
+        <TrendCard history={history}/>
       </section>
 
       <section className="rounded-2xl bg-white shadow p-4">
@@ -54,43 +47,30 @@ export default function Page() {
           <span className="text-sm text-gray-500">{completionPct}% complete</span>
         </div>
         <div className="mt-4 grid gap-4">
-          {QUESTIONS.map(q => (
+          {QUESTIONS.map(q=>(
             <div key={q.id} className="p-3 rounded-lg border bg-gray-50">
               <p className="mb-2">{q.id}. {q.text}</p>
-              <Likert
-                value={responses[q.id]}
-                onChange={(v) => setResponses(prev => ({ ...prev, [q.id]: v }))}
-              />
+              <Likert value={responses[q.id]} onChange={(v)=>setResponses(prev=>({...prev,[q.id]:v}))}/>
             </div>
           ))}
         </div>
-        <div className="mt-4 flex gap-3">
-          <button
-            onClick={() => {
-              const next = saveSnapshot(scores);
-              setHistory(next);
-            }}
-            className="px-4 py-2 rounded-2xl shadow bg-black text-white"
-          >
-            Save Snapshot
-          </button>
-          <button
-            onClick={() => {
-              setResponses({});
-            }}
-            className="px-4 py-2 rounded-2xl shadow bg-white border"
-          >
-            Reset Answers
-          </button>
-          <button
-            onClick={() => {
-              localStorage.removeItem("mosaicmind-history");
-              setHistory([]);
-            }}
-            className="px-4 py-2 rounded-2xl shadow bg-white border"
-          >
-            Clear History
-          </button>
+        <div className="mt-4 flex gap-3 flex-wrap">
+          <button onClick={()=>{const next=saveSnapshot(scores); setHistory(next);}}
+            className="px-4 py-2 rounded-2xl shadow bg-black text-white">Save Snapshot</button>
+          <button onClick={()=>setResponses({})}
+            className="px-4 py-2 rounded-2xl shadow bg-white border">Reset Answers</button>
+          <button onClick={()=>{localStorage.removeItem("mosaicmind-history"); setHistory([]);}}
+            className="px-4 py-2 rounded-2xl shadow bg-white border">Clear History</button>
+          <button onClick={()=>{
+            const name = prompt("Name to display on your shared profile (optional):") || "Anonymous";
+            const note = prompt("Add an optional note (e.g., context or goals):") || "";
+            const payload = { name, note, scores };
+            const d = encodeProfile(payload);
+            const url = `${window.location.origin}/share?d=${d}`;
+            navigator.clipboard?.writeText(url);
+            alert("Share link copied to clipboard:\n\n"+url);
+          }}
+            className="px-4 py-2 rounded-2xl shadow bg-indigo-600 text-white">Create Share Link</button>
         </div>
       </section>
 
